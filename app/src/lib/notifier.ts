@@ -21,7 +21,8 @@ export interface NotifyDepartmentInput {
 }
 
 const TELEGRAM_API_BASE = 'https://api.telegram.org';
-const REQUEST_TIMEOUT_MS = 2000;
+const REQUEST_TIMEOUT_MS = 5000;
+const RETRY_DELAY_MS = 300;
 const MAX_TEXT_LENGTH = 300;
 const MAX_ERROR_LENGTH = 200;
 
@@ -98,6 +99,45 @@ export async function notifyDepartment(input: NotifyDepartmentInput): Promise<No
   };
   if (threadId) payload.message_thread_id = threadId;
 
+  const startedAt = Date.now();
+  let outcome = await sendMessage(token, payload);
+  if (!outcome.ok && outcome.retryable) {
+    console.warn(
+      `[notifikasi] Percobaan pertama ke ${input.department} gagal (${outcome.error}); mencoba ulang.`
+    );
+    await delay(RETRY_DELAY_MS);
+    outcome = await sendMessage(token, payload);
+  }
+
+  if (outcome.ok) {
+    const messageId = outcome.messageId === null ? 'tanpa id' : String(outcome.messageId);
+    console.info(
+      `[notifikasi] Terkirim ke ${input.department} (pesan ${messageId}, ${Date.now() - startedAt} ms).`
+    );
+    return { sent: true };
+  }
+
+  console.error(`[notifikasi] Gagal mengirim ke ${input.department}: ${outcome.error}`);
+  return { sent: false, error: outcome.error };
+}
+
+type SendOutcome =
+  | { ok: true; messageId: number | null }
+  | { ok: false; error: string; retryable: boolean };
+
+/** Jeda singkat sebelum percobaan ulang, tanpa dependency tambahan. */
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Satu percobaan kirim. Kegagalan jaringan/timeout ditandai `retryable`;
+ * penolakan Telegram (HTTP non-2xx atau `ok:false`) tidak diulang.
+ */
+async function sendMessage(
+  token: string,
+  payload: Record<string, unknown>
+): Promise<SendOutcome> {
   try {
     const response = await fetch(`${TELEGRAM_API_BASE}/bot${token}/sendMessage`, {
       method: 'POST',
@@ -107,24 +147,30 @@ export async function notifyDepartment(input: NotifyDepartmentInput): Promise<No
     });
 
     let description = '';
+    let messageId: number | null = null;
     try {
-      const data = (await response.json()) as { ok?: boolean; description?: string };
+      const data = (await response.json()) as {
+        ok?: boolean;
+        description?: string;
+        result?: { message_id?: number };
+      };
       if (data?.ok === false) description = data.description ?? '';
+      if (typeof data?.result?.message_id === 'number') messageId = data.result.message_id;
     } catch {
       // Respons bukan JSON: cukup pakai status HTTP di bawah.
     }
 
     if (!response.ok || description) {
-      const error = summarize(description || `HTTP ${response.status}`, token);
-      console.error(`[notifikasi] Telegram menolak pesan ke ${input.department}: ${error}`);
-      return { sent: false, error };
+      return {
+        ok: false,
+        error: summarize(description || `HTTP ${response.status}`, token),
+        retryable: false,
+      };
     }
 
-    return { sent: true };
+    return { ok: true, messageId };
   } catch (err) {
     const raw = err instanceof Error ? err.message : String(err);
-    const error = summarize(raw, token);
-    console.error(`[notifikasi] Gagal mengirim ke ${input.department}: ${error}`);
-    return { sent: false, error };
+    return { ok: false, error: summarize(raw, token), retryable: true };
   }
 }
