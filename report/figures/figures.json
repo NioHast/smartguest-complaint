@@ -1,0 +1,22 @@
+{
+  "figures/src/01-proses-keluhan.puml": {
+    "output": "figures/out/01-proses-keluhan.png",
+    "source_sha256": "5369786f7a44d079e38485a11404480d9356450ded8babf2461678c85593a63c",
+    "output_sha256": "00fc0730635574a261a263d1f17e8be04bbe59236cb41ce43aa0f35150b271fd"
+  },
+  "figures/src/02-alur-sistem.puml": {
+    "output": "figures/out/02-alur-sistem.png",
+    "source_sha256": "8cdfc1bcaba39bcb4661c19c4452ede7793fab28c94dc3e5b9081ab82caa55e1",
+    "output_sha256": "b46b23e88d58aa587fbe95ef461c5fa7f3f81c23d77fa4f17d39a418640a0484"
+  },
+  "figures/src/03-alur-klasifikasi.puml": {
+    "output": "figures/out/03-alur-klasifikasi.png",
+    "source_sha256": "554a7040642c918ca126e4a04d4eb47adcf3b6182f4d4a371d4746c673b9ffe7",
+    "output_sha256": "8f4afdb9e258affdc9a23c92796eb9dbe2c41a835c394a86be062c9baa047d14"
+  },
+  "figures/src/04-arsitektur.puml": {
+    "output": "figures/out/04-arsitektur.png",
+    "source_sha256": "c492ad7839265d281a6e2a42818c332ccec4ce15a02fe82deab962488be6578b",
+    "output_sha256": "0989abec8f66153dec8bdc2180912525a52e5c4c13cafb65e400cbf1dbbeae08"
+  }
+}

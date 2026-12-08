@@ -1,0 +1,38 @@
+@startuml
+' Sequence klasifikasi keluhan melalui LLM
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 13
+skinparam dpi 300
+skinparam sequence {
+  ArrowColor black
+  BorderColor black
+  LifeLineBorderColor black
+  ParticipantBorderColor black
+  ParticipantBackgroundColor white
+  ActorBorderColor black
+  ActorBackgroundColor white
+  MessageAlign left
+}
+hide footbox
+autonumber
+
+participant "Petugas" as P
+participant "Aplikasi" as A
+participant "LLM API" as L
+participant "Basis Data" as D
+
+P -> A : masukan teks keluhan
+A -> A : validasi teks
+A -> L : permintaan klasifikasi\n(prompt + teks)
+L --> A : balasan JSON
+A -> A : validasi kategori
+A -> D : simpan hasil klasifikasi
+D --> A : konfirmasi simpan
+A --> P : tampilkan rekomendasi
+P -> A : terima atau koreksi
+A -> D : perbarui kategori
+
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+' Arsitektur komponen SmartGuest
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 13
+skinparam dpi 300
+skinparam componentStyle rectangle
+skinparam component {
+  BorderColor black
+  BackgroundColor white
+}
+skinparam database {
+  BorderColor black
+  BackgroundColor white
+}
+left to right direction
+
+[Front Office (peramban)] as FO
+[Aplikasi Web] as WEB
+[LLM API] as LLM
+[Bot Telegram] as BOT
+database "Basis Data" as DB
+
+FO --> WEB : HTTPS
+WEB --> LLM : REST JSON
+WEB --> BOT : Bot API
+WEB --> DB : baca/tulis
+
+@enduml

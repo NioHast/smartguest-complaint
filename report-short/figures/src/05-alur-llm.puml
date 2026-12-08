@@ -1,0 +1,59 @@
+@startuml
+' Alur klasifikasi keluhan melalui layanan LLM
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 13
+skinparam dpi 300
+skinparam activity {
+  BorderColor black
+  BackgroundColor white
+  FontColor black
+  DiamondBackgroundColor white
+  DiamondBorderColor black
+  ArrowColor black
+}
+skinparam note {
+  BorderColor black
+  BackgroundColor white
+  FontColor black
+}
+
+start
+
+:Teks keluhan diterima;
+:Validasi panjang teks;
+
+if (Panjang valid?) then (tidak)
+  :Tolak dengan pesan;
+  stop
+else (ya)
+endif
+
+:Susun prompt sistem;
+note right
+  Peran, lima kategori,
+  format JSON
+end note
+
+:Kirim ke LLM API;
+note left
+  DeepSeek, temperature 0, timeout 7 detik
+end note
+
+:Terima balasan JSON;
+
+if (Balasan valid?) then (ya)
+  :Simpan kategori dan keyakinan;
+  :Tetapkan departemen otomatis;
+  :Tampilkan rekomendasi ke petugas;
+  :Petugas meninjau atau mengoreksi;
+else (tidak)
+  :Tandai Perlu Ditinjau;
+  :Simpan keluhan;
+endif
+
+stop
+
+@enduml

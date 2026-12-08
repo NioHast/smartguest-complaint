@@ -1,0 +1,48 @@
+@startuml
+' Alur penanganan keluhan: tamu, sistem (klasifikasi AI), petugas/departemen
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 13
+skinparam dpi 300
+skinparam ActivityPadding 6
+skinparam ActivityBarPadding 4
+skinparam activity {
+  BorderColor black
+  BackgroundColor white
+  DiamondBackgroundColor white
+  DiamondBorderColor black
+}
+
+|Tamu|
+start
+:Pindai QR;
+:Isi form keluhan;
+:Kirim keluhan;
+
+|Sistem|
+:Validasi teks;
+:Kirim ke LLM;
+if (AI gagal atau tidak valid?) then (ya)
+  |Petugas/Departemen|
+  :Tandai Perlu Ditinjau;
+  :Eskalasi Duty Manager;
+  stop
+else (tidak)
+  |Sistem|
+  :Terima kategori;
+  :Tetapkan departemen;
+  :Simpan status Baru;
+  :Kirim notifikasi Telegram;
+endif
+
+|Petugas/Departemen|
+:Tinjau opsional;
+:Koreksi kategori bila perlu;
+:Tangani keluhan;
+:Ubah status Diproses;
+:Selesai;
+stop
+
+@enduml

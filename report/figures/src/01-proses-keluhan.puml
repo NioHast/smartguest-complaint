@@ -1,0 +1,49 @@
+@startuml
+' Perbandingan proses penanganan keluhan: manual (Sebelum) vs SmartGuest (Sesudah)
+' Dua composite state berdampingan; masing-masing punya initial node sendiri
+' sehingga tidak ada satu titik mulai yang bercabang.
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 17
+skinparam dpi 300
+skinparam stateBackgroundColor white
+skinparam stateBorderColor black
+skinparam ArrowColor black
+hide empty description
+
+state "Sebelum" as S {
+  [*] --> s1
+  state "Keluhan diterima" as s1
+  s1 --> s2
+  state "Dibaca petugas" as s2
+  s2 --> s3
+  state "Departemen dipilih secara manual" as s3
+  s3 --> s4
+  state "Rekap manual" as s4
+  s4 --> [*]
+}
+
+state "Sesudah" as T {
+  [*] --> t1
+  state "Keluhan tercatat" as t1
+  t1 --> t2
+  state "AI merekomendasikan kategori" as t2
+  t2 --> t3
+  state "Petugas memverifikasi (opsional)" as t3
+  t3 --> t4
+  state "Departemen ditetapkan otomatis" as t4
+  t4 --> t5
+  state "Notifikasi ke departemen" as t5
+  t5 --> t6
+  state "Penanganan" as t6
+  t6 --> t7
+  state "Status diperbarui" as t7
+  t7 --> t8
+  state "Dasbor memantau" as t8
+  t8 --> [*]
+}
+
+S -[hidden]right-> T
+@enduml
