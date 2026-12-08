@@ -99,7 +99,7 @@ Masalah yang dirumuskan adalah bagaimana mengubah teks keluhan bebas menjadi kat
 
 ## Batasan
 
-1. Studi kasus pada satu hotel.
+1. Studi kasus menggunakan hotel fiktif dengan data keluhan contoh, bukan data operasional hotel nyata.
 2. Klasifikasi dibatasi lima kategori dan diuji dengan data keluhan sintetis.
 
 # LANDASAN TEORI

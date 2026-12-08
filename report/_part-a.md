@@ -122,7 +122,7 @@ Penelitian ini memiliki tiga tujuan yang sejajar dengan pertanyaan di atas.
 
 ## Batasan
 
-- Konteks penggunaan terbatas pada satu hotel dengan lima kategori tetap: kebersihan kamar, teknisi dan fasilitas, makanan dan minuman, resepsionis, serta perlu ditinjau.
+- Studi kasus menggunakan hotel fiktif dengan data keluhan contoh, bukan data operasional hotel nyata. Kategori dibatasi lima: kebersihan kamar, teknisi dan fasilitas, makanan dan minuman, resepsionis, serta perlu ditinjau.
 - Teks yang diklasifikasikan terbatas pada keluhan berbahasa Indonesia tanpa integrasi dengan sistem operasi hotel yang sudah berjalan.
 - Evaluasi ketepatan dilakukan pada dataset sintetis, bukan pada keluhan asli dalam jumlah besar.
 - Sistem dijalankan secara lokal pada satu mesin, sehingga hasilnya tidak dapat langsung digeneralisasi ke hotel lain.
