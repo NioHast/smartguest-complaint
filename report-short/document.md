@@ -130,7 +130,7 @@ Proses usulan memindahkan klasifikasi dan penetapan departemen ke sistem. Tamu m
 
 Arsitektur terdiri atas peramban, aplikasi web, basis data, API model bahasa, dan Bot Telegram. Peramban menampilkan halaman tamu dan halaman internal melalui HTTPS. Aplikasi web memvalidasi masukan, memanggil klasifikasi, menyimpan data, dan menjadwalkan notifikasi. Hanya teks keluhan yang dikirim ke API melalui REST dengan keluaran JSON, sehingga kunci API dan identitas tamu tidak keluar dari server. Basis data lokal menyimpan keluhan, hasil analisis, akun petugas, sesi, dan jejak aktivitas. Bot Telegram mengirim pesan ke topik departemen setelah hasil klasifikasi tersimpan, sehingga notifikasi tidak menambah waktu tunggu tamu.
 
-Klasifikasi memakai lima kategori tetap: kebersihan untuk Housekeeping, teknisi untuk Engineering, fnb untuk F&B, resepsionis untuk Front Office, dan perlu_ditinjau untuk Duty Manager. Keluaran model berupa JSON valid dengan tiga kunci, yaitu kategori, keyakinan nol sampai satu, dan alasan singkat. Definisi tiap kategori ditulis pada prompt sistem, termasuk aturan abstain dan larangan menambah kunci [@google2026]. Kategori di luar daftar ditolak. Bila model ragu, keluarannya tidak valid, atau layanan gagal, keluhan tersimpan sebagai Perlu Ditinjau dengan keyakinan nol agar tidak ada laporan hilang, lalu petugas menetapkan kategori secara manual. Pembatasan ini menempatkan model sebagai pembantu di bawah pengawasan manusia [@tabassi2023].
+Klasifikasi memakai lima kategori tetap: kebersihan untuk Housekeeping, teknisi untuk Engineering, fnb untuk F&B, resepsionis untuk Front Office, dan perlu_ditinjau untuk Duty Manager. Keluaran model berupa JSON valid dengan tiga kunci, yaitu kategori, keyakinan nol sampai satu, dan alasan singkat. Definisi tiap kategori ditulis pada prompt sistem, termasuk aturan penolakan dan larangan menambah kunci [@google2026]. Kategori di luar daftar ditolak. Bila model ragu, keluarannya tidak valid, atau layanan gagal, keluhan tersimpan sebagai Perlu Ditinjau dengan keyakinan nol agar tidak ada laporan hilang, lalu petugas menetapkan kategori secara manual. Pembatasan ini menempatkan model sebagai pembantu di bawah pengawasan manusia [@tabassi2023].
 
 ![Alur klasifikasi keluhan melalui layanan LLM](figures/out/05-alur-llm.png){width=11cm}
 
@@ -152,26 +152,31 @@ Pengujian black box memakai build produksi dan basis data terpisah.
 
 : Skenario black box
 
-| Skenario | Hasil | Status |
+| Skenario | Hasil yang diharapkan | Status |
 |---|---|---|
-| Login kredensial benar | Dasbor terbuka | Lulus |
-| Kirim keluhan valid | Tersimpan, status Baru | Lulus |
-| Uraian kosong | Ditolak dengan pesan | Lulus |
-| AI tanpa kunci | Perlu Ditinjau | Lulus |
-| Lompat status ke Selesai | Ditolak | Lulus |
-| Koreksi tanpa alasan | Ditolak, kategori tetap | Lulus |
+| Login dengan email dan kata sandi benar | Dasbor terbuka dan sesi petugas aktif | Lulus |
+| Kirim keluhan dengan teks wajar | Keluhan tersimpan, status Baru, kategori dan departemen terisi | Lulus |
+| Kirim keluhan tanpa teks | Ditolak, pesan kesalahan tampil, data tidak tersimpan | Lulus |
+| Klasifikasi saat kunci API tidak tersedia | Keluhan tetap tersimpan sebagai Perlu Ditinjau untuk Duty Manager | Lulus |
+| Ubah status Baru langsung ke Selesai | Perubahan ditolak karena status harus berurutan | Lulus |
+| Ubah kategori tanpa mengisi alasan | Perubahan ditolak, kategori tidak berubah | Lulus |
 
-30/30 skenario lulus. Evaluasi memakai 100 keluhan sintetis, 20 per kategori. Akurasi 89,00%, macro-F1 0,8889, abstain 3,75%, dan p50 888 ms.
+Seluruh 30 skenario black box juga lulus.
+
+Evaluasi memakai 100 keluhan sintetis, 20 per kategori. Hasilnya, 89 dari 100 keluhan contoh diklasifikasikan tepat (89%).
+
+Tabel berikut membandingkan kategori sebenarnya dengan kategori pilihan sistem. Angka pada diagonal menunjukkan klasifikasi yang tepat, sedangkan angka di luar diagonal menunjukkan kesalahan beserta arahnya. Dari 100 keluhan contoh, 89 keluhan tepat dan 11 keluhan tertukar.
 
 : Confusion matrix klasifikasi
 
-| Aktual \ Prediksi | kebersihan | teknisi | fnb | resepsionis | perlu_ditinjau |
-|---|---|---:|---:|---:|---:|
-| kebersihan | 19 | 0 | 0 | 0 | 1 |
-| teknisi | 0 | 20 | 0 | 0 | 0 |
-| fnb | 1 | 0 | 18 | 0 | 1 |
-| resepsionis | 0 | 2 | 1 | 16 | 1 |
-| perlu_ditinjau | 0 | 1 | 0 | 3 | 16 |
+| Aktual \ Prediksi | kebersihan | teknisi | fnb | resepsionis | perlu_ditinjau | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| kebersihan | 19 | 0 | 0 | 0 | 1 | 20 |
+| teknisi | 0 | 20 | 0 | 0 | 0 | 20 |
+| fnb | 1 | 0 | 18 | 0 | 1 | 20 |
+| resepsionis | 0 | 2 | 1 | 16 | 1 | 20 |
+| perlu_ditinjau | 0 | 1 | 0 | 3 | 16 | 20 |
+| **Total** | 20 | 23 | 19 | 19 | 19 | 100 |
 
 Sebelas keluhan salah: tujuh pada 24 keluhan ambigu, empat sisanya berlabel Perlu Ditinjau. Verifikasi petugas tetap diperlukan pada batas antardepartemen [@tabassi2023].
 
@@ -180,7 +185,7 @@ Sebelas keluhan salah: tujuh pada 24 keluhan ambigu, empat sisanya berlabel Perl
 ## Kesimpulan
 
 - SmartGuest Complaint berhasil diimplementasikan dengan dua jalur pencatatan, klasifikasi lima kategori, dan notifikasi Telegram; 30/30 skenario lulus.
-- Akurasi 89,00%, macro-F1 0,8889, abstain 3,75%, dan p50 888 ms pada 100 keluhan sintetis.
+- Akurasi 89,00% pada 100 keluhan sintetis: 89 keluhan tepat dan 11 keluhan tertukar.
 
 ## Keterbatasan dan Saran
 
